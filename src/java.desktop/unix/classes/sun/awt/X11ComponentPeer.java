@@ -38,6 +38,12 @@ public interface X11ComponentPeer {
     GraphicsConfiguration getGraphicsConfiguration();
     ColorModel getColorModel();
     Rectangle getBounds();
+
+    default void getBoundsTo(Rectangle whereTo) {
+        var bounds = this.getBounds();
+        whereTo.setBounds(bounds);
+    }
+
     Graphics getGraphics();
     Object getTarget();
     void setFullScreenExclusiveModeState(boolean state);

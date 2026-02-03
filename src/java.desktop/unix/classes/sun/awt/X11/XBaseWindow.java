@@ -601,6 +601,11 @@ public class XBaseWindow {
     public Rectangle getBounds() {
         return new Rectangle(x, y, width, height);
     }
+
+    public void getBoundsTo(Rectangle whereTo) {
+        whereTo.setBounds(x, y, width, height);
+    }
+
     public Dimension getSize() {
         return new Dimension(width, height);
     }

@@ -930,6 +930,15 @@ public class DrawImage implements DrawImagePipe
         return dstCM;
     }
 
+    // Reusable temporary Rectangle variables to prevent multiple Rectangle allocations on each draw, to
+    // reduce GC churn.
+    //
+    // Better be thread-local; if not, I believe it's possible to have misplaced renders, I've seen
+    // artifacts (parts of image rendered in shifted positions) I attribute to not-thread-localness.
+
+    private static final ThreadLocal<Rectangle> _blitSurfaceData_dst = ThreadLocal.withInitial(Rectangle::new);
+    private static final ThreadLocal<Rectangle> _blitSurfaceData_dstBounds = ThreadLocal.withInitial(Rectangle::new);
+
     private static void blitSurfaceData(SunGraphics2D sg, Region clip,
                                         SurfaceData srcData,
                                         SurfaceData dstData,
@@ -955,8 +964,22 @@ public class DrawImage implements DrawImagePipe
         // much on the native driver, which does not apply it automatically.
         // At some point, we should remove it from here, since it affects the
         // performance of the software loops, and move to the appropriate place.
-        Rectangle dst =
-                new Rectangle(dx, dy, w, h).intersection(dstData.getBounds());
+
+        // We're optimizing memory usage and GC churn by using static Rectangle instances instead of
+        // creating a bunch of new ones on each call.
+        //
+        // We're assuming thread safety here, which seems like a reasonable assumption to make.
+        //
+        //  Rectangle dst =
+        //      new Rectangle(dx, dy, w, h).intersection(dstData.getBounds());
+
+        var dst = DrawImage._blitSurfaceData_dst.get();
+        var dstBounds = DrawImage._blitSurfaceData_dstBounds.get();
+
+        dst.setBounds(dx, dy, w, h);
+        dstData.getBoundsTo(dstBounds);
+        dst.intersect(dstBounds);
+
         if (dst.isEmpty()) {
             // The check above also includes:
             // if (w <= 0 || h <= 0) {

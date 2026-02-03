@@ -134,6 +134,14 @@ public abstract class GLXSurfaceData extends OGLSurfaceData {
             return r;
         }
 
+        @Override
+        public void getBoundsTo(Rectangle whereTo) {
+            peer.getBoundsTo(whereTo);
+            whereTo.x = whereTo.y = 0;
+            whereTo.width = (int) Math.ceil(whereTo.width * scale);
+            whereTo.height = (int) Math.ceil(whereTo.height * scale);
+        }
+
         /**
          * Returns destination Component associated with this SurfaceData.
          */
@@ -223,6 +231,20 @@ public abstract class GLXSurfaceData extends OGLSurfaceData {
                 return r;
             } else {
                 return new Rectangle(width, height);
+            }
+        }
+
+        @Override
+        public void getBoundsTo(Rectangle whereTo) {
+            if (type == FLIP_BACKBUFFER) {
+                peer.getBoundsTo(whereTo);
+                whereTo.x = whereTo.y = 0;
+                whereTo.width = (int) Math.ceil(whereTo.width * scale);
+                whereTo.height = (int) Math.ceil(whereTo.height * scale);
+            } else {
+                whereTo.x = whereTo.y = 0;
+                whereTo.width = width;
+                whereTo.height = height;
             }
         }
 

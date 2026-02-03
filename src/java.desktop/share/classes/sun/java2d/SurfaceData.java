@@ -1007,6 +1007,17 @@ public abstract class SurfaceData
      */
     public abstract Rectangle getBounds();
 
+    /**
+     * Gets the bounds of the destination surface.
+     * <p>
+     * By default just gets them in a standard way, implementations are adviced to override this for
+     * efficiency, to prevent needless creation of Rectangle instances.
+     */
+    public void getBoundsTo(Rectangle whereTo) {
+        var bounds = this.getBounds();
+        whereTo.setBounds(bounds);
+    }
+
     static java.security.Permission compPermission;
 
     /**

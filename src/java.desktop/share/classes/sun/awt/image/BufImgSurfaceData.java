@@ -437,6 +437,13 @@ public class BufImgSurfaceData extends SurfaceData {
         return new Rectangle(bufImg.getWidth(), bufImg.getHeight());
     }
 
+    @Override
+    public void getBoundsTo(Rectangle whereTo) {
+        whereTo.x = whereTo.y = 0;
+        whereTo.width = bufImg.getWidth();
+        whereTo.height = bufImg.getHeight();
+    }
+
     protected void checkCustomComposite() {
         // BufferedImages always allow Custom Composite objects since
         // their pixels are immediately retrievable anyway.
